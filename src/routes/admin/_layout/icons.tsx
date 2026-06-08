@@ -155,17 +155,19 @@ function IconRow({
     src.trim()   !== icon.src   ||
     parsedOrder  !== icon.order;
 
-  const { mutate: save, isPending: isSaving } = useMutation({
-    ...trpc.settings.updateIcon.mutationOptions(),
-    onMutate:  () => setSaving(true),
-    onSettled: () => setSaving(false),
-    onSuccess: invalidateIcons,
-  });
+  const { mutate: save, isPending: isSaving } = useMutation(
+    trpc.settings.updateIcon.mutationOptions({
+      onMutate: () => setSaving(true),
+      onSettled: () => setSaving(false),
+      onSuccess: invalidateIcons,
+    }),
+  );
 
-  const { mutate: toggleVis, isPending: isToggling } = useMutation({
-    ...trpc.settings.updateIcon.mutationOptions(),
-    onSuccess: invalidateIcons,
-  });
+  const { mutate: toggleVis, isPending: isToggling } = useMutation(
+    trpc.settings.updateIcon.mutationOptions({
+      onSuccess: invalidateIcons,
+    }),
+  );
 
   const rowBg = icon.visible ? (striped ? '#f0f0f0' : '#fff') : (striped ? '#f8f4f4' : '#fdf8f8');
 
@@ -347,11 +349,12 @@ function AddDialog({ onClose }: { onClose: () => void }) {
 
   const isValid = id.trim() && label.trim() && src.trim();
 
-  const { mutate: create, isPending } = useMutation({
-    ...trpc.settings.createIcon.mutationOptions(),
-    onSuccess: () => { invalidateIcons(); onClose(); },
-    onError:   (err) => setError(err.message ?? '创建失败，请重试'),
-  });
+  const { mutate: create, isPending } = useMutation(
+    trpc.settings.createIcon.mutationOptions({
+      onSuccess: () => { invalidateIcons(); onClose(); },
+      onError: (err) => setError(err.message ?? '创建失败，请重试'),
+    }),
+  );
 
   const handleCreate = () => {
     if (!isValid) return;

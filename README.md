@@ -205,7 +205,18 @@ pnpm install
 
 ---
 
-### 第二步：创建 Turso 数据库
+### 第二步：选择启动方式
+
+开发时有两种方式：
+
+- 零配置本地开发：直接运行 `pnpm dev`，项目会自动使用本地 SQLite 数据库 `.data/moekernel-dev.db`
+- 远端 Turso 模式：按下面步骤创建数据库并配置 `.env`
+
+本地零配置模式下，默认管理员密码是 `admin123`，仅用于本地开发。
+
+---
+
+### 第三步（可选）：创建 Turso 数据库
 
 Turso 是本项目使用的云端 SQLite 数据库，有免费套餐，无需信用卡。
 
@@ -242,9 +253,9 @@ turso db tokens create moekernel   # 复制输出的 Token 字符串
 
 ---
 
-### 第三步：配置环境变量
+### 第四步（可选）：配置环境变量
 
-在项目根目录直接创建 `.env` 文件：
+如果你要接入远端 Turso，在项目根目录创建 `.env` 文件：
 
 ```bash
 touch .env
@@ -253,13 +264,14 @@ touch .env
 用文本编辑器打开 `.env`，填入以下内容：
 
 ```env
-# ── 数据库（必填）──────────────────────────────
+# ── 数据库（远端 Turso）────────────────────────
 TURSO_DATABASE_URL=libsql://你的数据库名.turso.io
 TURSO_AUTH_TOKEN=你从上一步复制的Token
 
 # ── 后台管理密码（必填）───────────────────────
-# 这是登录 /admin 时使用的密码，自行设置一个强密码
-ADMIN_PASSWORD=你的管理后台密码
+# 这是登录 /admin 时使用的密码，必须是 bcrypt 哈希
+# 先运行：pnpm hash-password
+ADMIN_PASSWORD=替换成生成出来的哈希
 
 # ── JWT 签名密钥（必填）───────────────────────
 # 用于签发管理员登录 Cookie，必须 ≥ 32 个字符的随机字符串
@@ -268,7 +280,7 @@ JWT_SECRET=至少32位的随机字符串
 
 # ── 可选配置 ──────────────────────────────────
 # 生产环境设为 production（影响 Cookie Secure 属性）
-NODE_ENV=development
+NODE_ENV=production
 
 # 跨子域名共享 Cookie 时填写，如 .yoursite.com；单域名留空
 # COOKIE_DOMAIN=
@@ -278,7 +290,7 @@ NODE_ENV=development
 
 ---
 
-### 第四步：初始化数据库表结构
+### 第五步（可选）：初始化远端数据库表结构
 
 ```bash
 pnpm exec drizzle-kit push
@@ -297,7 +309,7 @@ pnpm db:seed
 
 ---
 
-### 第五步：本地开发验证
+### 第六步：本地开发验证
 
 ```bash
 pnpm dev
@@ -305,7 +317,14 @@ pnpm dev
 
 打开浏览器访问：
 - `http://localhost:3000` — XP 桌面前台
-- `http://localhost:3000/admin` — 管理后台（用 `.env` 中的 `ADMIN_PASSWORD` 登录）
+- `http://localhost:3000/admin` — 管理后台
+
+本地零配置模式下：
+- 默认管理员密码：`admin123`
+- 首次启动会自动创建本地数据库并写入基础种子数据
+
+如果你配置了 `.env` 并接入 Turso：
+- 使用你自己设置的管理员密码对应的明文登录
 
 确认以下功能正常：
 - [x] 桌面正常渲染，图标可双击打开窗口
@@ -314,7 +333,7 @@ pnpm dev
 
 ---
 
-### 第六步：构建生产版本
+### 第七步：构建生产版本
 
 ```bash
 pnpm build
@@ -604,7 +623,7 @@ export const APP_REGISTRY = {
 ```bash
 pnpm dev          # 启动开发服务器（localhost:3000）
 pnpm build        # 构建生产版本
-pnpm start        # 启动 .output/server/index.mjs 生产服务
+pnpm start        # 启动生产服务（.env 不存在时也可使用本地 dev DB）
 pnpm lint         # TypeScript 类型检查
 pnpm preview      # 本地预览构建结果
 pnpm hash-password  # 生成后台密码哈希

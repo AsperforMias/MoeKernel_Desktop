@@ -47,15 +47,16 @@ function NewBlogPage() {
     form.title.trim() && form.content.trim() &&
     form.category.trim() && form.icon.trim();
 
-  const { mutate: create, isPending } = useMutation({
-    ...trpc.blog.create.mutationOptions(),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: trpc.blog.list.queryOptions().queryKey });
-      queryClient.invalidateQueries({ queryKey: trpc.site.getBlogPosts.queryOptions().queryKey });
-      navigate({ to: '/admin/blog' as string });
-    },
-    onError: (err) => setErrorMsg(err.message ?? '发布失败，请重试'),
-  });
+  const { mutate: create, isPending } = useMutation(
+    trpc.blog.create.mutationOptions({
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: trpc.blog.list.queryOptions().queryKey });
+        queryClient.invalidateQueries({ queryKey: trpc.site.getBlogPosts.queryOptions().queryKey });
+        navigate({ to: '/admin/blog' as string });
+      },
+      onError: (err) => setErrorMsg(err.message ?? '发布失败，请重试'),
+    }),
+  );
 
   const handleSubmit = useCallback(() => {
     if (!isValid) return;

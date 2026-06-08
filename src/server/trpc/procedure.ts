@@ -1,9 +1,18 @@
 import { adminMiddleware, authMiddleware, loggingMiddleware } from './middlewares';
 import { t } from './init';
+import { dbReady } from '../db/client';
 export { t, createTRPCRouter } from './init';
 
-export const publicProcedure = t.procedure.use(loggingMiddleware);
+const ensureDbReadyMiddleware = t.middleware(async ({ next }) => {
+  await dbReady;
+  return next();
+});
+
+export const publicProcedure = t.procedure
+  .use(ensureDbReadyMiddleware)
+  .use(loggingMiddleware);
 export const protectedProcedure = t.procedure
+  .use(ensureDbReadyMiddleware)
   .use(loggingMiddleware)
   .use(authMiddleware);
 
