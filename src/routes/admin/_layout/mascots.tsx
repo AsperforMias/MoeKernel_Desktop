@@ -279,17 +279,19 @@ function MascotDialog({ mode, initial, onClose }: MascotDialogProps) {
 
   const isValid = iconSrc.trim() && petSrc.trim();
 
-  const { mutate: create, isPending: isCreating } = useMutation({
-    ...trpc.settings.createMascot.mutationOptions(),
-    onSuccess: () => { invalidateMascots(); onClose(); },
-    onError:   (err) => setError(err.message ?? '创建失败'),
-  });
+  const { mutate: create, isPending: isCreating } = useMutation(
+    trpc.settings.createMascot.mutationOptions({
+      onSuccess: () => { invalidateMascots(); onClose(); },
+      onError: (err) => setError(err.message ?? '创建失败'),
+    }),
+  );
 
-  const { mutate: update, isPending: isUpdating } = useMutation({
-    ...trpc.settings.updateMascot.mutationOptions(),
-    onSuccess: () => { invalidateMascots(); onClose(); },
-    onError:   (err) => setError(err.message ?? '保存失败'),
-  });
+  const { mutate: update, isPending: isUpdating } = useMutation(
+    trpc.settings.updateMascot.mutationOptions({
+      onSuccess: () => { invalidateMascots(); onClose(); },
+      onError: (err) => setError(err.message ?? '保存失败'),
+    }),
+  );
 
   const isPending = isCreating || isUpdating;
 
